@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>앱 보관함</title>
+<meta name="theme-color" content="#F6F5F0">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="icons/hub.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #F6F5F0; --card: #FFFFFF; --ink: #1F1F1C; --muted: #74746C;
+    --line: #E6E4DC; --accent: #2D45C9; --accent-ink: #FFFFFF; --new: #D4542F;
+    --soft: #EFEEE7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151513; --card: #1F1F1C; --ink: #EEEDE6; --muted: #9C9B92;
+      --line: #2F2F2B; --accent: #7F92FF; --accent-ink: #10132A; --new: #FF8A65;
+      --soft: #282824;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 28px 16px 64px; }
+  header h1 { font-size: 26px; letter-spacing: -0.02em; margin: 0 0 4px; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; }
+  .summary { margin: 20px 0 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { background: var(--soft); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
+  .chip b { color: var(--ink); font-weight: 600; }
+
+  .app { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-top: 14px; }
+  .app-head { display: flex; gap: 14px; align-items: center; }
+  .app-icon { width: 56px; height: 56px; border-radius: 14px; flex: none; object-fit: cover; background: var(--soft); }
+  .app-title { min-width: 0; flex: 1; }
+  .app-title h2 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  .badge-plat { font-size: 11px; font-weight: 600; color: var(--muted); background: var(--soft); border-radius: 6px; padding: 1px 6px; }
+  .badge-new { font-size: 11px; font-weight: 700; color: #fff; background: var(--new); border-radius: 6px; padding: 1px 6px; }
+  .app-desc { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+  .meta { margin: 14px 0 0; font-size: 13px; color: var(--muted); display: flex; gap: 6px 14px; flex-wrap: wrap; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  .notes { margin: 12px 0 0; padding: 10px 12px; background: var(--soft); border-radius: 10px; font-size: 13.5px; white-space: pre-wrap; }
+  .dl {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 14px; width: 100%; padding: 13px; border-radius: 12px;
+    background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px; text-decoration: none;
+  }
+  .dl:active { transform: scale(.99); }
+  details.history { margin-top: 10px; }
+  details.history summary { cursor: pointer; color: var(--muted); font-size: 13px; padding: 6px 0; list-style: none; }
+  details.history summary::-webkit-details-marker { display: none; }
+  details.history summary::before { content: "▸ "; }
+  details.history[open] summary::before { content: "▾ "; }
+  .ver { border-top: 1px solid var(--line); padding: 10px 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: 13.5px; }
+  .ver .v { font-weight: 600; }
+  .ver .d { color: var(--muted); font-size: 12.5px; }
+  .ver a { grid-row: 1 / span 2; grid-column: 2; align-self: center; color: var(--accent); text-decoration: none; font-weight: 600; font-size: 13px; }
+  .ver .n { grid-column: 1 / -1; color: var(--muted); white-space: pre-wrap; font-size: 13px; }
+  .empty { color: var(--muted); font-size: 13.5px; margin-top: 12px; }
+
+  .guide { margin-top: 28px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 4px 18px; }
+  .guide summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
+  .guide ol { margin: 0 0 14px; padding-left: 20px; color: var(--muted); font-size: 14px; }
+  .state { text-align: center; color: var(--muted); padding: 40px 0; }
+  .login { margin: 40px auto 0; max-width: 340px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px; }
+  .login p { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; }
+  .login input { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font-size: 16px; }
+  .login button { margin-top: 12px; width: 100%; padding: 12px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px; cursor: pointer; }
+  .login button:disabled { opacity: .6; }
+  .login .err { color: var(--new); font-size: 13px; margin-top: 10px; min-height: 1em; }
+  [hidden] { display: none !important; }
+  footer button { background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+  footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>앱 보관함</h1>
+    <p>직접 만든 앱과 업데이트 기록을 모아둔 곳이에요.</p>
+  </header>
+  <form class="login" id="login" hidden>
+    <p>비밀번호를 넣어 주세요. 이 기기에서는 1년 동안 로그인이 유지돼요.</p>
+    <input type="password" id="pw" autocomplete="current-password" required>
+    <button id="loginBtn">들어가기</button>
+    <div class="err" id="err"></div>
+  </form>
+  <div id="content" hidden>
+  <div class="summary" id="summary"></div>
+  <div id="list"><div class="state">불러오는 중…</div></div>
+
+  <details class="guide">
+    <summary>설치하는 법</summary>
+    <ol>
+      <li>휴대폰에서 이 페이지를 열고 <b>다운로드</b>를 눌러요.</li>
+      <li>받은 파일을 눌러 설치해요. "출처를 알 수 없는 앱" 경고가 나오면 브라우저에 <b>이 출처 허용</b>을 켜요.</li>
+      <li>PC 프로그램은 PC에서 받아 압축을 풀거나 실행해요. 서명이 없어서 Windows가 막으면 <b>추가 정보 → 실행</b>을 눌러요.</li>
+      <li>업데이트도 같은 방법이에요. 새 버전을 받아 설치하면 기존 앱 위에 덮어써져요(데이터 유지).</li>
+    </ol>
+  </details>
+  <footer><button id="logout">로그아웃</button></footer>
+  </div>
+</main>
+<script>
+const API = "https://apk-hub.hyunra94.workers.dev";
+const TOKEN_KEY = "apkhub_token";
+const NEW_DAYS = 3;
+
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+}
+function fmtSize(bytes) {
+  if (!bytes) return "";
+  return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : Math.round(bytes / 1024) + " KB";
+}
+function ago(iso) {
+  const days = Math.floor((Date.now() - new Date(iso)) / 86400000);
+  if (days <= 0) return "오늘";
+  if (days === 1) return "어제";
+  if (days < 30) return days + "일 전";
+  if (days < 365) return Math.floor(days / 30) + "달 전";
+  return Math.floor(days / 365) + "년 전";
+}
+function el(tag, attrs = {}, ...children) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else n.setAttribute(k, v);
+  }
+  for (const c of children) if (c != null) n.append(c);
+  return n;
+}
+
+function showLogin(msg = "") {
+  document.getElementById("content").hidden = true;
+  document.getElementById("login").hidden = false;
+  document.getElementById("err").textContent = msg;
+  document.getElementById("pw").focus();
+}
+
+async function load() {
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (!token) return showLogin();
+  const res = await fetch(API + "/api/data", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
+  if (res.status === 401) { localStorage.removeItem(TOKEN_KEY); return showLogin("다시 로그인해 주세요."); }
+  if (!res.ok) throw new Error("data " + res.status);
+  const { apps, releases } = await res.json();
+  document.getElementById("login").hidden = true;
+  document.getElementById("content").hidden = false;
+  const byApp = {};
+  for (const r of releases) (byApp[r.app] ||= []).push(r);
+  for (const list of Object.values(byApp)) list.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  const sorted = [...apps].sort((a, b) => {
+    const da = byApp[a.id]?.[0]?.date || 0, db = byApp[b.id]?.[0]?.date || 0;
+    return new Date(db) - new Date(da);
+  });
+
+  const list = document.getElementById("list");
+  list.replaceChildren();
+  for (const app of sorted) list.append(renderApp(app, byApp[app.id] || []));
+
+  const last = releases.map(r => r.date).sort().pop();
+  const summary = document.getElementById("summary");
+  summary.replaceChildren(
+    el("span", { class: "chip" }, "앱 ", el("b", {}, String(apps.length)), "개"),
+    el("span", { class: "chip" }, "버전 ", el("b", {}, String(releases.length)), "개"),
+    last ? el("span", { class: "chip" }, "마지막 업데이트 ", el("b", {}, ago(last))) : null,
+  );
+}
+
+function renderApp(app, rels) {
+  const latest = rels[0];
+  const isNew = latest && (Date.now() - new Date(latest.date)) / 86400000 < NEW_DAYS;
+  const card = el("section", { class: "app", id: app.id });
+  card.append(el("div", { class: "app-head" },
+    el("img", { class: "app-icon", src: app.icon, alt: "" }),
+    el("div", { class: "app-title" },
+      el("h2", {}, app.name, el("span", { class: "badge-plat" }, app.platform === "windows" ? "PC" : "Android"), isNew ? el("span", { class: "badge-new" }, "NEW") : null),
+      app.description ? el("p", { class: "app-desc" }, app.description) : null,
+    ),
+  ));
+  if (!latest) {
+    card.append(el("p", { class: "empty" }, "아직 올라온 버전이 없어요."));
+    return card;
+  }
+  card.append(el("div", { class: "meta" },
+    el("span", {}, "최신 ", el("b", {}, "v" + latest.version)),
+    el("span", {}, fmtDate(latest.date) + " · " + ago(latest.date)),
+    latest.size ? el("span", {}, fmtSize(latest.size)) : null,
+  ));
+  if (latest.notes) card.append(el("div", { class: "notes" }, latest.notes));
+  card.append(el("a", { class: "dl", href: latest.url }, "⬇ 다운로드 v" + latest.version));
+
+  if (rels.length > 1) {
+    const det = el("details", { class: "history" }, el("summary", {}, `이전 버전 ${rels.length - 1}개`));
+    for (const r of rels.slice(1)) {
+      det.append(el("div", { class: "ver" },
+        el("span", { class: "v" }, "v" + r.version),
+        el("span", { class: "d" }, fmtDate(r.date) + (r.size ? " · " + fmtSize(r.size) : "")),
+        el("a", { href: r.url }, "받기"),
+        r.notes ? el("span", { class: "n" }, r.notes) : null,
+      ));
+    }
+    card.append(det);
+  }
+  return card;
+}
+
+document.getElementById("login").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const btn = document.getElementById("loginBtn");
+  btn.disabled = true;
+  document.getElementById("err").textContent = "";
+  try {
+    const res = await fetch(API + "/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: document.getElementById("pw").value }),
+    });
+    if (!res.ok) { document.getElementById("err").textContent = "비밀번호가 맞지 않아요."; return; }
+    localStorage.setItem(TOKEN_KEY, (await res.json()).token);
+    document.getElementById("pw").value = "";
+    await load();
+  } catch (e) {
+    document.getElementById("err").textContent = "연결이 안 돼요. 잠시 뒤 다시 해 주세요.";
+  } finally {
+    btn.disabled = false;
+  }
+});
+document.getElementById("logout").addEventListener("click", () => {
+  localStorage.removeItem(TOKEN_KEY);
+  showLogin();
+});
+// Download links are signed for a few hours; refresh them when coming back to an old tab.
+let loadedAt = Date.now();
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && Date.now() - loadedAt > 3 * 3600000) { loadedAt = Date.now(); load().catch(() => {}); }
+});
+
+load().catch(err => {
+  document.getElementById("list").replaceChildren(el("div", { class: "state" }, "목록을 불러오지 못했어요. 새로고침해 주세요."));
+  console.error(err);
+});
+</script>
+</body>
+</html>
