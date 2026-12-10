@@ -4,113 +4,219 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>앱 보관함</title>
-<meta name="theme-color" content="#F6F5F0">
+<meta name="theme-color" content="#F6F5F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151513" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="icons/hub.svg" type="image/svg+xml">
 <style>
   :root {
-    --bg: #F6F5F0; --card: #FFFFFF; --ink: #1F1F1C; --muted: #74746C;
-    --line: #E6E4DC; --accent: #2D45C9; --accent-ink: #FFFFFF; --new: #D4542F;
-    --soft: #EFEEE7;
+    --bg: #F6F5F0; --card: #FFFFFF; --ink: #1F1F1C; --muted: #74746C; --faint: #A3A298;
+    --line: #E6E4DC; --accent: #2D45C9; --accent-ink: #FFFFFF; --accent-soft: #E7EAFB; --new: #D4542F;
+    --soft: #EFEEE7; --shadow: 0 1px 2px rgba(31,31,28,.04), 0 6px 20px rgba(31,31,28,.05);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #151513; --card: #1F1F1C; --ink: #EEEDE6; --muted: #9C9B92;
-      --line: #2F2F2B; --accent: #7F92FF; --accent-ink: #10132A; --new: #FF8A65;
-      --soft: #282824;
+      --bg: #151513; --card: #1F1F1C; --ink: #EEEDE6; --muted: #9C9B92; --faint: #6E6D66;
+      --line: #2F2F2B; --accent: #7F92FF; --accent-ink: #10132A; --accent-soft: #252A47; --new: #FF8A65;
+      --soft: #282824; --shadow: none;
     }
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 120px; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
     font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   }
-  main { max-width: 640px; margin: 0 auto; padding: 28px 16px 64px; }
-  header h1 { font-size: 26px; letter-spacing: -0.02em; margin: 0 0 4px; }
-  header p { margin: 0; color: var(--muted); font-size: 14px; }
-  .summary { margin: 20px 0 8px; display: flex; gap: 8px; flex-wrap: wrap; }
-  .chip { background: var(--soft); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
-  .chip b { color: var(--ink); font-weight: 600; }
+  button { font: inherit; color: inherit; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
 
-  .app { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-top: 14px; scroll-margin-top: 14px; transition: box-shadow .4s; }
-  .app.focus { box-shadow: 0 0 0 3px var(--accent, #4f7cff); }
-  .app-head { display: flex; gap: 14px; align-items: center; }
-  .app-icon { width: 56px; height: 56px; border-radius: 14px; flex: none; object-fit: cover; background: var(--soft); }
-  .app-title { min-width: 0; flex: 1; }
-  .app-title h2 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
-  .badge-plat { font-size: 11px; font-weight: 600; color: var(--muted); background: var(--soft); border-radius: 6px; padding: 1px 6px; }
-  .badge-new { font-size: 11px; font-weight: 700; color: #fff; background: var(--new); border-radius: 6px; padding: 1px 6px; }
-  .app-desc { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
-  .meta { margin: 14px 0 0; font-size: 13px; color: var(--muted); display: flex; gap: 6px 14px; flex-wrap: wrap; }
-  .meta b { color: var(--ink); font-weight: 600; }
-  .notes { margin: 12px 0 0; padding: 10px 12px; background: var(--soft); border-radius: 10px; font-size: 13.5px; white-space: pre-wrap; }
-  .dl {
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    margin-top: 14px; width: 100%; padding: 13px; border-radius: 12px;
-    background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px; text-decoration: none;
+  /* top bar */
+  .top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent);
+         backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+  .top.scrolled { border-bottom-color: var(--line); }
+  .bar { display: flex; align-items: center; gap: 10px; height: 56px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; margin-right: auto; }
+  .brand img { width: 28px; height: 28px; border-radius: 8px; }
+  .ghost { background: none; border: 0; color: var(--muted); font-size: 13px; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+  .ghost:hover { background: var(--soft); color: var(--ink); }
+
+  /* platform tabs */
+  .tabs { display: flex; gap: 4px; padding: 4px; background: var(--soft); border-radius: 12px; }
+  .tab { flex: 1; border: 0; background: none; padding: 8px 10px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .tab .n { font-weight: 500; font-size: 12px; color: var(--faint); margin-left: 4px; }
+  .tab[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .tab[aria-selected="true"] .n { color: var(--accent); }
+  .groups { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 12px; scrollbar-width: none; }
+  .groups::-webkit-scrollbar { display: none; }
+  .gchip { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 6px 13px; font-size: 13.5px; cursor: pointer; }
+  .gchip b { font-weight: 600; color: var(--faint); margin-left: 3px; font-size: 12px; }
+  .gchip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .gchip[aria-pressed="true"] b { color: inherit; opacity: .7; }
+  @media (min-width: 720px) {
+    .nav { display: flex; align-items: center; gap: 16px; padding-bottom: 12px; }
+    .tabs { flex: none; }
+    .tab { flex: none; padding: 8px 16px; }
+    .groups { padding: 0; }
   }
-  .dl:active { transform: scale(.99); }
-  details.history { margin-top: 10px; }
-  details.history summary { cursor: pointer; color: var(--muted); font-size: 13px; padding: 6px 0; list-style: none; }
-  details.history summary::-webkit-details-marker { display: none; }
-  details.history summary::before { content: "▸ "; }
-  details.history[open] summary::before { content: "▾ "; }
-  .ver { border-top: 1px solid var(--line); padding: 10px 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: 13.5px; }
+
+  /* hero */
+  .hero { padding: 26px 0 18px; }
+  .hero h1 { font-size: 28px; letter-spacing: -0.025em; margin: 0 0 6px; line-height: 1.25; }
+  .hero p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; font-size: 12.5px; color: var(--muted); }
+  .stat b { display: block; color: var(--ink); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+
+  /* recent strip */
+  .recent { margin: 8px 0 6px; }
+  .recent h3, .gsec h2 { font-size: 13px; font-weight: 700; color: var(--muted); margin: 0 0 10px; letter-spacing: .02em; }
+  .rlist { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  .rlist::-webkit-scrollbar { display: none; }
+  .ritem { flex: none; display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px 10px 10px; cursor: pointer; text-align: left; min-width: 220px; }
+  .ritem:hover { border-color: var(--faint); }
+  .ritem img { width: 36px; height: 36px; border-radius: 10px; background: var(--soft); object-fit: cover; }
+  .ritem .t { font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .ritem .s { font-size: 12px; color: var(--muted); }
+
+  /* group sections */
+  .gsec { margin-top: 26px; }
+  .ghead { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+  .ghead h2 { font-size: 19px; color: var(--ink); margin: 0; letter-spacing: -0.015em; }
+  .ghead p { margin: 0; color: var(--muted); font-size: 13px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  @media (min-width: 720px) { .grid { grid-template-columns: 1fr 1fr; } }
+
+  /* app card */
+  .app { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow);
+         display: flex; flex-direction: column; scroll-margin-top: 130px; transition: box-shadow .4s, border-color .4s; }
+  .app.focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .app-head { display: flex; gap: 13px; align-items: flex-start; }
+  .app-icon { width: 54px; height: 54px; border-radius: 14px; flex: none; object-fit: cover; background: var(--soft); }
+  .app-title { min-width: 0; flex: 1; }
+  .app-title h3 { margin: 0; font-size: 16.5px; line-height: 1.3; letter-spacing: -0.01em; }
+  .badges { display: flex; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
+  .badge { font-size: 11px; font-weight: 600; color: var(--muted); background: var(--soft); border-radius: 6px; padding: 1px 7px; }
+  .badge.new { color: #fff; background: var(--new); }
+  .app-desc { margin: 10px 0 0; color: var(--muted); font-size: 13.5px; }
+  .foot { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 14px; }
+  .vinfo { flex: 1; min-width: 0; font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+  .vinfo b { display: block; color: var(--ink); font-size: 14px; }
+  .dl { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 11px;
+        background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .dl svg { width: 16px; height: 16px; }
+  .dl:active { transform: scale(.98); }
+  details.more { margin-top: 12px; border-top: 1px solid var(--line); }
+  details.more summary { cursor: pointer; color: var(--muted); font-size: 13px; padding: 10px 0 0; list-style: none; display: flex; align-items: center; gap: 6px; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); margin-left: 2px; transition: transform .2s; }
+  details.more[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
+  .notes { margin: 10px 0 0; padding: 10px 12px; background: var(--soft); border-radius: 10px; font-size: 13.5px; white-space: pre-wrap; }
+  .ver { border-top: 1px solid var(--line); padding: 9px 0; margin-top: 8px; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: 13.5px; }
   .ver .v { font-weight: 600; }
   .ver .d { color: var(--muted); font-size: 12.5px; }
   .ver a { grid-row: 1 / span 2; grid-column: 2; align-self: center; color: var(--accent); text-decoration: none; font-weight: 600; font-size: 13px; }
   .ver .n { grid-column: 1 / -1; color: var(--muted); white-space: pre-wrap; font-size: 13px; }
   .empty { color: var(--muted); font-size: 13.5px; margin-top: 12px; }
 
-  .guide { margin-top: 28px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 4px 18px; }
-  .guide summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
+  .guide { margin-top: 32px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 4px 18px; }
+  .guide summary { cursor: pointer; font-weight: 600; padding: 13px 0; }
+  .guide h4 { margin: 4px 0 6px; font-size: 13.5px; }
   .guide ol { margin: 0 0 14px; padding-left: 20px; color: var(--muted); font-size: 14px; }
-  .state { text-align: center; color: var(--muted); padding: 40px 0; }
-  .login { margin: 40px auto 0; max-width: 340px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px; }
-  .login p { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; }
-  .login input { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font-size: 16px; }
-  .login button { margin-top: 12px; width: 100%; padding: 12px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px; cursor: pointer; }
+  .state { text-align: center; color: var(--muted); padding: 60px 0; }
+  .login { margin: 56px auto 0; max-width: 360px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 28px 24px; box-shadow: var(--shadow); }
+  .login img { width: 48px; height: 48px; border-radius: 13px; display: block; margin-bottom: 14px; }
+  .login h1 { font-size: 21px; margin: 0 0 4px; letter-spacing: -0.02em; }
+  .login p { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
+  .login input { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--bg); color: var(--ink); font-size: 16px; }
+  .login input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .login button { margin-top: 12px; width: 100%; padding: 12px; border: 0; border-radius: 11px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px; cursor: pointer; }
   .login button:disabled { opacity: .6; }
   .login .err { color: var(--new); font-size: 13px; margin-top: 10px; min-height: 1em; }
   [hidden] { display: none !important; }
-  footer button { background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
-  footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: 12px; }
+  footer { margin: 32px 0 48px; text-align: center; color: var(--faint); font-size: 12px; }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>앱 보관함</h1>
-    <p>직접 만든 앱과 업데이트 기록을 모아둔 곳이에요.</p>
-  </header>
-  <form class="login" id="login" hidden>
-    <p>비밀번호를 넣어 주세요. 이 기기에서는 1년 동안 로그인이 유지돼요.</p>
-    <input type="password" id="pw" autocomplete="current-password" required>
-    <button id="loginBtn">들어가기</button>
-    <div class="err" id="err"></div>
-  </form>
-  <div id="content" hidden>
-  <div class="summary" id="summary"></div>
-  <div id="list"><div class="state">불러오는 중…</div></div>
+<form class="login wrap" id="login" hidden>
+  <img src="icons/hub.svg" alt="">
+  <h1>앱 보관함</h1>
+  <p>비밀번호를 넣어 주세요. 이 기기에서는 1년 동안 로그인이 유지돼요.</p>
+  <input type="password" id="pw" autocomplete="current-password" required aria-label="비밀번호">
+  <button id="loginBtn">들어가기</button>
+  <div class="err" id="err"></div>
+</form>
 
-  <details class="guide">
-    <summary>설치하는 법</summary>
-    <ol>
-      <li>휴대폰에서 이 페이지를 열고 <b>다운로드</b>를 눌러요.</li>
-      <li>받은 파일을 눌러 설치해요. "출처를 알 수 없는 앱" 경고가 나오면 브라우저에 <b>이 출처 허용</b>을 켜요.</li>
-      <li>PC 프로그램은 PC에서 받아 압축을 풀거나 실행해요. 서명이 없어서 Windows가 막으면 <b>추가 정보 → 실행</b>을 눌러요.</li>
-      <li>업데이트도 같은 방법이에요. 새 버전을 받아 설치하면 기존 앱 위에 덮어써져요(데이터 유지).</li>
-    </ol>
-  </details>
-  <footer><button id="logout">로그아웃</button></footer>
+<div id="content" hidden>
+  <div class="top" id="top">
+    <div class="wrap">
+      <div class="bar">
+        <div class="brand"><img src="icons/hub.svg" alt="">앱 보관함</div>
+        <button class="ghost" id="logout">로그아웃</button>
+      </div>
+      <div class="nav">
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <div class="groups" id="groups"></div>
+      </div>
+    </div>
   </div>
-</main>
+
+  <main class="wrap">
+    <section class="hero" id="hero">
+      <h1>직접 만든 앱, 한곳에서.</h1>
+      <p>안드로이드 앱과 PC 프로그램의 최신 버전과 업데이트 기록이에요.</p>
+      <div class="stats" id="stats"></div>
+    </section>
+    <section class="recent" id="recent"></section>
+    <div id="list"><div class="state">불러오는 중…</div></div>
+
+    <details class="guide" id="guide">
+      <summary>설치하는 법</summary>
+      <div data-plat="android">
+        <h4>안드로이드</h4>
+        <ol>
+          <li>휴대폰에서 이 페이지를 열고 <b>다운로드</b>를 눌러요.</li>
+          <li>받은 파일을 눌러 설치해요. "출처를 알 수 없는 앱" 경고가 나오면 브라우저에 <b>이 출처 허용</b>을 켜요.</li>
+          <li>업데이트도 같은 방법이에요. 기존 앱 위에 덮어써지고 데이터는 그대로예요.</li>
+        </ol>
+      </div>
+      <div data-plat="windows">
+        <h4>PC</h4>
+        <ol>
+          <li>PC에서 받아 설치 파일을 실행하거나 압축을 풀어요.</li>
+          <li>서명이 없어서 Windows가 막으면 <b>추가 정보 → 실행</b>을 눌러요.</li>
+          <li>업데이트는 새 버전을 같은 방법으로 설치하면 돼요.</li>
+        </ol>
+      </div>
+    </details>
+    <footer>앱 안에서 새 버전 알림이 뜨면 이 페이지로 바로 와요.</footer>
+  </main>
+</div>
+
 <script>
 const API = "https://apk-hub.hyunra94.workers.dev";
 const TOKEN_KEY = "apkhub_token";
+const VIEW_KEY = "apkhub_view";
 const NEW_DAYS = 3;
 
+// 앱 묶음 (apps.json 의 group). 새 묶음이 생기면 여기에 한 줄 더하면 돼요.
+const GROUPS = [
+  { id: "maple",    name: "메이플스토리", desc: "사냥 알림 · 기록 · 캡처 · 프리셋" },
+  { id: "paperlog", name: "PaperLog",     desc: "폰 위젯과 PC 바탕화면 달력" },
+  { id: "life",     name: "생활 · 기기",  desc: "수면 · 루틴 · 기기 상태 · 읽어 주기" },
+  { id: "create",   name: "그림 · 음악",  desc: "그림 그리기와 가사" },
+  { id: "shortcut", name: "버튼 · 단축키", desc: "스트림덱 · 마우스 버튼 플러그인" },
+  { id: "etc",      name: "기타",         desc: "" },
+];
+const PLATS = [
+  { id: "all", name: "전체" },
+  { id: "android", name: "안드로이드" },
+  { id: "windows", name: "PC" },
+];
+
+const state = { plat: "all", group: "all", apps: [], byApp: {} };
+try { Object.assign(state, JSON.parse(localStorage.getItem(VIEW_KEY) || "{}")); } catch {}
+
+const $ = (id) => document.getElementById(id);
 function fmtDate(iso) {
   const d = new Date(iso);
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
@@ -130,17 +236,25 @@ function ago(iso) {
 function el(tag, attrs = {}, ...children) {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
-    if (k === "class") n.className = v; else n.setAttribute(k, v);
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? "" : v);
   }
   for (const c of children) if (c != null) n.append(c);
   return n;
 }
+const platOf = (a) => (a.platform === "windows" ? "windows" : "android");
+const groupOf = (a) => (GROUPS.some((g) => g.id === a.group) ? a.group : "etc");
+const latestOf = (a) => state.byApp[a.id]?.[0];
+const isNew = (r) => r && (Date.now() - new Date(r.date)) / 86400000 < NEW_DAYS;
+const DL_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>';
 
 function showLogin(msg = "") {
-  document.getElementById("content").hidden = true;
-  document.getElementById("login").hidden = false;
-  document.getElementById("err").textContent = msg;
-  document.getElementById("pw").focus();
+  $("content").hidden = true;
+  $("login").hidden = false;
+  $("err").textContent = msg;
+  $("pw").focus();
 }
 
 async function load() {
@@ -150,102 +264,167 @@ async function load() {
   if (res.status === 401) { localStorage.removeItem(TOKEN_KEY); return showLogin("다시 로그인해 주세요."); }
   if (!res.ok) throw new Error("data " + res.status);
   const { apps, releases } = await res.json();
-  document.getElementById("login").hidden = true;
-  document.getElementById("content").hidden = false;
+  $("login").hidden = true;
+  $("content").hidden = false;
   const byApp = {};
   for (const r of releases) (byApp[r.app] ||= []).push(r);
   for (const list of Object.values(byApp)) list.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-  const sorted = [...apps].sort((a, b) => {
-    const da = byApp[a.id]?.[0]?.date || 0, db = byApp[b.id]?.[0]?.date || 0;
-    return new Date(db) - new Date(da);
-  });
-
-  const list = document.getElementById("list");
-  list.replaceChildren();
-  for (const app of sorted) list.append(renderApp(app, byApp[app.id] || []));
-
-  const last = releases.map(r => r.date).sort().pop();
-  const summary = document.getElementById("summary");
-  summary.replaceChildren(
-    el("span", { class: "chip" }, "앱 ", el("b", {}, String(apps.length)), "개"),
-    el("span", { class: "chip" }, "버전 ", el("b", {}, String(releases.length)), "개"),
-    last ? el("span", { class: "chip" }, "마지막 업데이트 ", el("b", {}, ago(last))) : null,
-  );
+  state.apps = apps;
+  state.byApp = byApp;
+  state.releases = releases;
+  render();
   focusHash();
 }
 
-// 앱 안의 "받으러 가기"는 hyunra.kr/apps/#<앱id> 로 들어온다: 그 앱 카드로 바로 이동
-function focusHash() {
-  const id = decodeURIComponent(location.hash.slice(1));
-  const card = id && document.getElementById(id);
-  if (!card || !card.classList.contains("app")) return;
-  card.scrollIntoView({ behavior: "smooth", block: "start" });
-  card.classList.add("focus");
-  setTimeout(() => card.classList.remove("focus"), 2500);
+function setView(patch) {
+  Object.assign(state, patch);
+  localStorage.setItem(VIEW_KEY, JSON.stringify({ plat: state.plat, group: state.group }));
+  render();
+  if (scrollY > $("hero").offsetTop + $("hero").offsetHeight) scrollTo({ top: $("hero").offsetTop + $("hero").offsetHeight - 8 });
 }
-addEventListener("hashchange", focusHash);
 
-function renderApp(app, rels) {
+function render() {
+  const inPlat = state.apps.filter((a) => state.plat === "all" || platOf(a) === state.plat);
+  const groupsHere = GROUPS.filter((g) => inPlat.some((a) => groupOf(a) === g.id));
+  if (state.group !== "all" && !groupsHere.some((g) => g.id === state.group)) state.group = "all";
+
+  // platform tabs
+  $("tabs").replaceChildren(...PLATS.map((p) => {
+    const n = state.apps.filter((a) => p.id === "all" || platOf(a) === p.id).length;
+    return el("button", { class: "tab", role: "tab", "aria-selected": String(state.plat === p.id), onclick: () => setView({ plat: p.id }) },
+      p.name, el("span", { class: "n" }, String(n)));
+  }));
+
+  // group chips
+  $("groups").replaceChildren(
+    el("button", { class: "gchip", "aria-pressed": String(state.group === "all"), onclick: () => setView({ group: "all" }) }, "모든 묶음"),
+    ...groupsHere.map((g) => el("button", { class: "gchip", "aria-pressed": String(state.group === g.id), onclick: () => setView({ group: g.id }) },
+      g.name, el("b", {}, String(inPlat.filter((a) => groupOf(a) === g.id).length)))),
+  );
+
+  // stats
+  const shownRel = (state.releases || []).filter((r) => inPlat.some((a) => a.id === r.app));
+  const last = shownRel.map((r) => r.date).sort().pop();
+  $("stats").replaceChildren(
+    el("div", { class: "stat" }, el("b", {}, String(inPlat.length)), "앱"),
+    el("div", { class: "stat" }, el("b", {}, String(shownRel.length)), "버전"),
+    last ? el("div", { class: "stat" }, el("b", {}, ago(last)), "마지막 업데이트") : null,
+  );
+
+  // recent updates (only on the overview)
+  const recent = $("recent");
+  recent.replaceChildren();
+  if (state.group === "all") {
+    const items = inPlat.filter(latestOf).sort((a, b) => new Date(latestOf(b).date) - new Date(latestOf(a).date)).slice(0, 6);
+    if (items.length) recent.append(el("h3", {}, "최근 업데이트"), el("div", { class: "rlist" }, ...items.map((a) => {
+      const r = latestOf(a);
+      return el("button", { class: "ritem", onclick: () => jumpTo(a.id) },
+        el("img", { src: a.icon, alt: "" }),
+        el("span", {}, el("div", { class: "t" }, a.name), el("div", { class: "s" }, "v" + r.version + " · " + ago(r.date))));
+    })));
+  }
+
+  // sections per group
+  const list = $("list");
+  list.replaceChildren();
+  for (const g of groupsHere) {
+    if (state.group !== "all" && state.group !== g.id) continue;
+    const apps = inPlat.filter((a) => groupOf(a) === g.id)
+      .sort((a, b) => new Date(latestOf(b)?.date || 0) - new Date(latestOf(a)?.date || 0));
+    list.append(el("section", { class: "gsec" },
+      el("div", { class: "ghead" }, el("h2", {}, g.name), g.desc ? el("p", {}, g.desc) : null),
+      el("div", { class: "grid" }, ...apps.map(renderApp))));
+  }
+  if (!groupsHere.length) list.append(el("div", { class: "state" }, "아직 앱이 없어요."));
+
+  // install guide follows the tab
+  for (const d of document.querySelectorAll("#guide [data-plat]")) d.hidden = state.plat !== "all" && d.dataset.plat !== state.plat;
+}
+
+function renderApp(app) {
+  const rels = state.byApp[app.id] || [];
   const latest = rels[0];
-  const isNew = latest && (Date.now() - new Date(latest.date)) / 86400000 < NEW_DAYS;
-  const card = el("section", { class: "app", id: app.id });
+  const card = el("article", { class: "app", id: app.id });
   card.append(el("div", { class: "app-head" },
-    el("img", { class: "app-icon", src: app.icon, alt: "" }),
+    el("img", { class: "app-icon", src: app.icon, alt: "", loading: "lazy" }),
     el("div", { class: "app-title" },
-      el("h2", {}, app.name, el("span", { class: "badge-plat" }, app.platform === "windows" ? "PC" : "Android"), isNew ? el("span", { class: "badge-new" }, "NEW") : null),
-      app.description ? el("p", { class: "app-desc" }, app.description) : null,
+      el("h3", {}, app.name),
+      el("div", { class: "badges" },
+        el("span", { class: "badge" }, platOf(app) === "windows" ? "PC" : "Android"),
+        isNew(latest) ? el("span", { class: "badge new" }, "NEW") : null),
     ),
   ));
+  if (app.description) card.append(el("p", { class: "app-desc" }, app.description.replace(/^PC\s*·\s*/, "")));
   if (!latest) {
     card.append(el("p", { class: "empty" }, "아직 올라온 버전이 없어요."));
     return card;
   }
-  card.append(el("div", { class: "meta" },
-    el("span", {}, "최신 ", el("b", {}, "v" + latest.version)),
-    el("span", {}, fmtDate(latest.date) + " · " + ago(latest.date)),
-    latest.size ? el("span", {}, fmtSize(latest.size)) : null,
-  ));
-  if (latest.notes) card.append(el("div", { class: "notes" }, latest.notes));
-  card.append(el("a", { class: "dl", href: latest.url }, "⬇ 다운로드 v" + latest.version));
+  const dl = el("a", { class: "dl", href: latest.url });
+  dl.innerHTML = DL_ICON;
+  dl.append("다운로드");
+  card.append(el("div", { class: "foot" },
+    el("div", { class: "vinfo" }, el("b", {}, "v" + latest.version), fmtDate(latest.date) + " · " + ago(latest.date) + (latest.size ? " · " + fmtSize(latest.size) : "")),
+    dl));
 
-  if (rels.length > 1) {
-    const det = el("details", { class: "history" }, el("summary", {}, `이전 버전 ${rels.length - 1}개`));
-    for (const r of rels.slice(1)) {
-      det.append(el("div", { class: "ver" },
-        el("span", { class: "v" }, "v" + r.version),
-        el("span", { class: "d" }, fmtDate(r.date) + (r.size ? " · " + fmtSize(r.size) : "")),
-        el("a", { href: r.url }, "받기"),
-        r.notes ? el("span", { class: "n" }, r.notes) : null,
-      ));
-    }
-    card.append(det);
+  const det = el("details", { class: "more" },
+    el("summary", {}, rels.length > 1 ? `바뀐 점 · 이전 버전 ${rels.length - 1}개` : "바뀐 점"));
+  if (latest.notes) det.append(el("div", { class: "notes" }, latest.notes));
+  for (const r of rels.slice(1)) {
+    det.append(el("div", { class: "ver" },
+      el("span", { class: "v" }, "v" + r.version),
+      el("span", { class: "d" }, fmtDate(r.date) + (r.size ? " · " + fmtSize(r.size) : "")),
+      el("a", { href: r.url }, "받기"),
+      r.notes ? el("span", { class: "n" }, r.notes) : null,
+    ));
   }
+  if (latest.notes || rels.length > 1) card.append(det);
   return card;
 }
 
-document.getElementById("login").addEventListener("submit", async (ev) => {
+// 카드로 이동: 필요하면 탭/묶음을 바꿔서 보이게 한 다음 스크롤
+function jumpTo(id) {
+  let card = document.getElementById(id);
+  if (!card || !card.classList.contains("app")) {
+    if (!state.apps.some((a) => a.id === id)) return;
+    state.plat = "all"; state.group = "all";
+    render();
+    card = document.getElementById(id);
+  }
+  card.scrollIntoView({ behavior: "smooth", block: "start" });
+  card.querySelector("details")?.setAttribute("open", "");
+  card.classList.add("focus");
+  setTimeout(() => card.classList.remove("focus"), 2500);
+}
+// 앱 안의 "받으러 가기"는 hyunra.kr/apps/#<앱id> 로 들어온다
+function focusHash() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (id) jumpTo(id);
+}
+addEventListener("hashchange", focusHash);
+addEventListener("scroll", () => $("top").classList.toggle("scrolled", scrollY > 4), { passive: true });
+
+$("login").addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  const btn = document.getElementById("loginBtn");
+  const btn = $("loginBtn");
   btn.disabled = true;
-  document.getElementById("err").textContent = "";
+  $("err").textContent = "";
   try {
     const res = await fetch(API + "/api/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password: document.getElementById("pw").value }),
+      body: JSON.stringify({ password: $("pw").value }),
     });
-    if (!res.ok) { document.getElementById("err").textContent = "비밀번호가 맞지 않아요."; return; }
+    if (!res.ok) { $("err").textContent = "비밀번호가 맞지 않아요."; return; }
     localStorage.setItem(TOKEN_KEY, (await res.json()).token);
-    document.getElementById("pw").value = "";
+    $("pw").value = "";
     await load();
   } catch (e) {
-    document.getElementById("err").textContent = "연결이 안 돼요. 잠시 뒤 다시 해 주세요.";
+    $("err").textContent = "연결이 안 돼요. 잠시 뒤 다시 해 주세요.";
   } finally {
     btn.disabled = false;
   }
 });
-document.getElementById("logout").addEventListener("click", () => {
+$("logout").addEventListener("click", () => {
   localStorage.removeItem(TOKEN_KEY);
   showLogin();
 });
@@ -256,7 +435,9 @@ document.addEventListener("visibilitychange", () => {
 });
 
 load().catch(err => {
-  document.getElementById("list").replaceChildren(el("div", { class: "state" }, "목록을 불러오지 못했어요. 새로고침해 주세요."));
+  $("login").hidden = true;
+  $("content").hidden = false;
+  $("list").replaceChildren(el("div", { class: "state" }, "목록을 불러오지 못했어요. 새로고침해 주세요."));
   console.error(err);
 });
 </script>
