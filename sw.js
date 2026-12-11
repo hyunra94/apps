@@ -1,8 +1,8 @@
 // 앱 보관함 service worker: makes the page installable and opens the shell offline.
 // Only this site's own files are cached (network first). The app list and downloads come from the
 // worker on another origin and are never cached here.
-const CACHE = "apkhub-shell-v1";
-const SHELL = ["./", "manifest.webmanifest", "icons/hub.svg", "icons/icon-192.png"];
+const CACHE = "apkhub-shell-v2";
+const SHELL = ["./", "manifest.webmanifest", "icons/hub.svg", "icons/icon-192.png", "icons/duck.webp"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

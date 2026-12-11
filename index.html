@@ -12,6 +12,10 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="앱 보관함">
 <meta name="mobile-web-app-capable" content="yes">
+<script>
+  // 고른 테마를 그리기 전에 먼저 붙여서 깜빡임이 없게 해요.
+  try { document.documentElement.dataset.theme = localStorage.getItem("apkhub_theme") || "basic"; } catch {}
+</script>
 <style>
   :root {
     --bg: #F6F5F0; --card: #FFFFFF; --ink: #1F1F1C; --muted: #74746C; --faint: #A3A298;
@@ -139,11 +143,76 @@
   .login .err { color: var(--new); font-size: 13px; margin-top: 10px; min-height: 1em; }
   [hidden] { display: none !important; }
   footer { margin: 32px 0 48px; text-align: center; color: var(--faint); font-size: 12px; }
+
+  /* theme picker */
+  .mascot { display: none; }
+  .tpick { position: absolute; right: 16px; top: 52px; z-index: 20; width: 260px; background: var(--card); border: 1px solid var(--line);
+           border-radius: 16px; padding: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+  .tpick h4 { margin: 2px 4px 10px; font-size: 13px; color: var(--muted); }
+  .topt { display: flex; align-items: center; gap: 12px; width: 100%; border: 1.5px solid var(--line); background: var(--bg); border-radius: 12px;
+          padding: 10px; cursor: pointer; text-align: left; margin-top: 8px; }
+  .topt:first-of-type { margin-top: 0; }
+  .topt[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .topt .sw { display: flex; flex: none; }
+  .topt .sw i { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,.12); margin-left: -6px; }
+  .topt .sw i:first-child { margin-left: 0; }
+  .topt b { display: block; font-size: 14px; }
+  .topt span { font-size: 12px; color: var(--muted); }
+  .bar { position: relative; }
+
+  /* ── 테마: 담담 (솜털 오리) ─────────────────────────────
+     색과 모양은 이 블록만 고치면 돼요. 기본 테마는 위의 :root 그대로예요. */
+  :root[data-theme="duck"] {
+    color-scheme: light;
+    --bg: #FFF7EC; --card: #FFFDF8; --ink: #4A3326; --muted: #8E7464; --faint: #BBA493;
+    --line: #F1E1CC; --accent: #FFD65A; --accent-ink: #4A3326; --accent-soft: #FFF0BC; --new: #F2879A;
+    --soft: #F1ECFB; --outline: #5A3E2E; --shadow: 0 2px 0 #F1E1CC, 0 8px 22px rgba(120,80,40,.07);
+  }
+  [data-theme="duck"] body { font-family: "Gowun Dodum", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+  [data-theme="duck"] .brand, [data-theme="duck"] h1, [data-theme="duck"] h2, [data-theme="duck"] .app-title h3,
+  [data-theme="duck"] .tab, [data-theme="duck"] .dl, [data-theme="duck"] .stat b, [data-theme="duck"] .login button {
+    font-family: "Jua", "Gowun Dodum", "Malgun Gothic", sans-serif; font-weight: 400; letter-spacing: 0;
+  }
+  [data-theme="duck"] .brand img { content: url(icons/duck.webp); width: 44px; height: 28px; object-fit: contain; border-radius: 0; }
+  [data-theme="duck"] .tabs { background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; }
+  [data-theme="duck"] .tab { border-radius: 999px; font-size: 15px; }
+  [data-theme="duck"] .tab[aria-selected="true"] { background: var(--accent); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--outline); }
+  [data-theme="duck"] .tab[aria-selected="true"] .n { color: var(--ink); opacity: .7; }
+  [data-theme="duck"] .gchip { border-width: 1.5px; }
+  [data-theme="duck"] .gchip[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); border-color: var(--outline); }
+  [data-theme="duck"] .hero { position: relative; text-align: center; padding-top: 8px; }
+  [data-theme="duck"] .hero .mascot { display: block; width: 190px; margin: 0 auto -6px; filter: drop-shadow(0 6px 10px rgba(120,80,40,.12)); }
+  [data-theme="duck"] .hero h1 { font-size: 30px; }
+  [data-theme="duck"] .stats { justify-content: center; }
+  [data-theme="duck"] .stat { border-width: 1.5px; border-radius: 16px; }
+  [data-theme="duck"] .ritem, [data-theme="duck"] .app, [data-theme="duck"] .guide { border: 1.5px solid var(--line); border-radius: 22px; }
+  [data-theme="duck"] .ritem img, [data-theme="duck"] .app-icon { border-radius: 16px; border: 1.5px solid var(--line); background: var(--soft); }
+  [data-theme="duck"] .ghead h2::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
+    border: 1.5px solid var(--outline); margin-right: 8px; vertical-align: 2px; }
+  [data-theme="duck"] .badge { background: var(--soft); color: #6F5BB0; border-radius: 999px; }
+  [data-theme="duck"] .badge.new { background: var(--new); color: #fff; }
+  [data-theme="duck"] .dl, [data-theme="duck"] .login button { border: 2px solid var(--outline); box-shadow: 0 3px 0 var(--outline); border-radius: 14px; }
+  [data-theme="duck"] .dl:active, [data-theme="duck"] .login button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--outline); }
+  [data-theme="duck"] .ver a, [data-theme="duck"] #install { color: #B07A00; }
+  [data-theme="duck"] .notes { background: var(--soft); border-radius: 14px; }
+  [data-theme="duck"] .app.focus { border-color: var(--outline); box-shadow: 0 0 0 4px var(--accent-soft); }
+  [data-theme="duck"] .login { border: 1.5px solid var(--line); border-radius: 26px; text-align: center; }
+  [data-theme="duck"] .login > img { display: none; }
+  [data-theme="duck"] .login .mascot { display: block; width: 170px; margin: -6px auto 6px; }
+  [data-theme="duck"] .login input { border-width: 1.5px; border-radius: 14px; text-align: center; }
+  [data-theme="duck"] .login input:focus { outline-color: var(--outline); }
+  [data-theme="duck"] footer::before { content: ""; display: block; width: 90px; height: 57px; margin: 0 auto 8px; background: url(icons/duck.webp) center / contain no-repeat; opacity: .9; }
+  @media (min-width: 720px) {
+    [data-theme="duck"] .hero { text-align: left; padding: 22px 230px 18px 0; min-height: 170px; }
+    [data-theme="duck"] .hero .mascot { position: absolute; right: 0; bottom: 4px; width: 220px; margin: 0; }
+    [data-theme="duck"] .stats { justify-content: flex-start; }
+  }
 </style>
 </head>
 <body>
 <form class="login wrap" id="login" hidden>
   <img src="icons/hub.svg" alt="">
+  <img class="mascot" src="icons/duck.webp" alt="">
   <h1>앱 보관함</h1>
   <p>비밀번호를 넣어 주세요. 이 기기에서는 1년 동안 로그인이 유지돼요.</p>
   <input type="password" id="pw" autocomplete="current-password" required aria-label="비밀번호">
@@ -157,7 +226,9 @@
       <div class="bar">
         <div class="brand"><img src="icons/hub.svg" alt="">앱 보관함</div>
         <button class="ghost" id="install" hidden>앱으로 설치</button>
+        <button class="ghost" id="themeBtn" aria-haspopup="true" aria-expanded="false">테마</button>
         <button class="ghost" id="logout">로그아웃</button>
+        <div class="tpick" id="tpick" role="radiogroup" aria-label="테마" hidden></div>
       </div>
       <div class="nav">
         <div class="tabs" role="tablist" id="tabs"></div>
@@ -168,6 +239,7 @@
 
   <main class="wrap">
     <section class="hero" id="hero">
+      <img class="mascot" src="icons/duck.webp" alt="">
       <h1>직접 만든 앱, 한곳에서.</h1>
       <p>안드로이드 앱과 PC 프로그램의 최신 버전과 업데이트 기록이에요.</p>
       <div class="stats" id="stats"></div>
@@ -453,6 +525,38 @@ $("install").addEventListener("click", async () => {
   installEvt = null;
   $("install").hidden = true;
 });
+
+// 테마. 새 테마는 여기에 한 줄, CSS에 [data-theme="id"] 블록 하나를 더하면 돼요.
+const THEMES = [
+  { id: "basic", name: "기본", desc: "깔끔한 흰 바탕 · 다크 모드 따라감", sw: ["#F6F5F0", "#2D45C9", "#1F1F1C"], color: null },
+  { id: "duck",  name: "담담", desc: "솜털 오리 · 크림과 노랑", sw: ["#FFF7EC", "#FFD65A", "#F1ECFB"], color: "#FFF7EC", fonts: "Jua&family=Gowun+Dodum" },
+];
+const THEME_KEY = "apkhub_theme";
+function applyTheme(id) {
+  const t = THEMES.find((x) => x.id === id) || THEMES[0];
+  document.documentElement.dataset.theme = t.id;
+  localStorage.setItem(THEME_KEY, t.id);
+  // 상단 색(theme-color): 기본은 라이트/다크 둘, 다른 테마는 한 색
+  for (const m of document.querySelectorAll('meta[name="theme-color"]')) {
+    if (!m.dataset.orig) m.dataset.orig = m.content;
+    m.content = t.color || m.dataset.orig;
+  }
+  if (t.fonts && !document.getElementById("font-" + t.id)) {
+    document.head.append(el("link", { id: "font-" + t.id, rel: "stylesheet", href: `https://fonts.googleapis.com/css2?family=${t.fonts}&display=swap` }));
+  }
+  $("tpick").replaceChildren(el("h4", {}, "테마"), ...THEMES.map((x) =>
+    el("button", { class: "topt", role: "radio", "aria-checked": String(x.id === t.id), onclick: () => applyTheme(x.id) },
+      el("span", { class: "sw" }, ...x.sw.map((c) => { const i = el("i"); i.style.background = c; return i; })),
+      el("span", {}, el("b", {}, x.name), x.desc))));
+}
+function togglePicker(open = $("tpick").hidden) {
+  $("tpick").hidden = !open;
+  $("themeBtn").setAttribute("aria-expanded", String(open));
+}
+$("themeBtn").addEventListener("click", (e) => { e.stopPropagation(); togglePicker(); });
+document.addEventListener("click", (e) => { if (!$("tpick").hidden && !$("tpick").contains(e.target)) togglePicker(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") togglePicker(false); });
+applyTheme(localStorage.getItem(THEME_KEY) || "basic");
 
 load().catch(err => {
   $("login").hidden = true;
