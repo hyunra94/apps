@@ -165,8 +165,8 @@
   :root[data-theme="duck"] {
     color-scheme: light;
     --bg: #FFF7EC; --card: #FFFDF8; --ink: #4A3326; --muted: #8E7464; --faint: #BBA493;
-    --line: #F1E1CC; --accent: #FFD65A; --accent-ink: #4A3326; --accent-soft: #FFF0BC; --new: #F2879A;
-    --soft: #F1ECFB; --outline: #5A3E2E; --shadow: 0 2px 0 #F1E1CC, 0 8px 22px rgba(120,80,40,.07);
+    --line: #F1E1CC; --accent: #FFD65A; --accent-ink: #4A3326; --accent-soft: #FFF0BC; --new: #EE9B62;
+    --soft: #F8EDDD; --link: #A8741A; --outline: #5A3E2E; --shadow: 0 2px 0 #F1E1CC, 0 8px 22px rgba(120,80,40,.07);
   }
   /* 나눔스퀘어라운드: 담담 테마일 때만 내려받아요 */
   @font-face { font-family: "DuckRound"; font-weight: 300; font-display: swap; src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundL.woff2) format("woff2"), url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundL.woff) format("woff"); }
@@ -191,14 +191,15 @@
   [data-theme="duck"] .stats { justify-content: center; }
   [data-theme="duck"] .stat { border-width: 1.5px; border-radius: 16px; }
   [data-theme="duck"] .ritem, [data-theme="duck"] .app, [data-theme="duck"] .guide { border: 1.5px solid var(--line); border-radius: 22px; }
-  [data-theme="duck"] .ritem img, [data-theme="duck"] .app-icon { border-radius: 16px; border: 1.5px solid var(--line); background: var(--soft); }
+  [data-theme="duck"] .ritem img, [data-theme="duck"] .app-icon { border-radius: 16px; border: 1.5px solid var(--line); background: var(--soft);
+    filter: sepia(.42) saturate(.66) brightness(1.07) contrast(.9); } /* 앱 아이콘 색을 크림 톤에 맞춰 살짝 바래게 */
   [data-theme="duck"] .ghead h2::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
     border: 1.5px solid var(--outline); margin-right: 8px; vertical-align: 2px; }
-  [data-theme="duck"] .badge { background: var(--soft); color: #6F5BB0; border-radius: 999px; }
+  [data-theme="duck"] .badge { background: var(--soft); color: var(--muted); border-radius: 999px; }
   [data-theme="duck"] .badge.new { background: var(--new); color: #fff; }
   [data-theme="duck"] .dl, [data-theme="duck"] .login button { border: 2px solid var(--outline); box-shadow: 0 3px 0 var(--outline); border-radius: 14px; }
   [data-theme="duck"] .dl:active, [data-theme="duck"] .login button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--outline); }
-  [data-theme="duck"] .ver a, [data-theme="duck"] #install { color: #B07A00; }
+  [data-theme="duck"] .ver a, [data-theme="duck"] #install { color: var(--link); }
   [data-theme="duck"] .notes { background: var(--soft); border-radius: 14px; }
   [data-theme="duck"] .app.focus { border-color: var(--outline); box-shadow: 0 0 0 4px var(--accent-soft); }
   [data-theme="duck"] .login { border: 1.5px solid var(--line); border-radius: 26px; text-align: center; }
@@ -534,7 +535,7 @@ $("install").addEventListener("click", async () => {
 // 테마. 새 테마는 여기에 한 줄, CSS에 [data-theme="id"] 블록 하나를 더하면 돼요.
 const THEMES = [
   { id: "basic", name: "기본", desc: "깔끔한 흰 바탕 · 다크 모드 따라감", sw: ["#F6F5F0", "#2D45C9", "#1F1F1C"], color: null },
-  { id: "duck",  name: "담담", desc: "솜털 오리 · 크림과 노랑", sw: ["#FFF7EC", "#FFD65A", "#F1ECFB"], color: "#FFF7EC" },
+  { id: "duck",  name: "담담", desc: "솜털 오리 · 크림과 노랑", sw: ["#FFF7EC", "#FFD65A", "#EE9B62"], color: "#FFF7EC" },
 ];
 const THEME_KEY = "apkhub_theme";
 function applyTheme(id) {
