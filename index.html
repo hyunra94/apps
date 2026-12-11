@@ -168,10 +168,15 @@
     --line: #F1E1CC; --accent: #FFD65A; --accent-ink: #4A3326; --accent-soft: #FFF0BC; --new: #F2879A;
     --soft: #F1ECFB; --outline: #5A3E2E; --shadow: 0 2px 0 #F1E1CC, 0 8px 22px rgba(120,80,40,.07);
   }
-  [data-theme="duck"] body { font-family: "Gowun Dodum", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+  /* 나눔스퀘어라운드: 담담 테마일 때만 내려받아요 */
+  @font-face { font-family: "DuckRound"; font-weight: 300; font-display: swap; src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundL.woff2) format("woff2"), url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundL.woff) format("woff"); }
+  @font-face { font-family: "DuckRound"; font-weight: 400; font-display: swap; src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundR.woff2) format("woff2"), url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundR.woff) format("woff"); }
+  @font-face { font-family: "DuckRound"; font-weight: 700; font-display: swap; src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundB.woff2) format("woff2"), url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundB.woff) format("woff"); }
+  @font-face { font-family: "DuckRound"; font-weight: 800; font-display: swap; src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundEB.woff2) format("woff2"), url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundEB.woff) format("woff"); }
+  [data-theme="duck"] body { font-family: "DuckRound", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; letter-spacing: -0.01em; }
   [data-theme="duck"] .brand, [data-theme="duck"] h1, [data-theme="duck"] h2, [data-theme="duck"] .app-title h3,
   [data-theme="duck"] .tab, [data-theme="duck"] .dl, [data-theme="duck"] .stat b, [data-theme="duck"] .login button {
-    font-family: "Jua", "Gowun Dodum", "Malgun Gothic", sans-serif; font-weight: 400; letter-spacing: 0;
+    font-weight: 800; letter-spacing: -0.02em;
   }
   [data-theme="duck"] .brand img { content: url(icons/duck.webp); width: 44px; height: 28px; object-fit: contain; border-radius: 0; }
   [data-theme="duck"] .tabs { background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; }
@@ -198,7 +203,7 @@
   [data-theme="duck"] .app.focus { border-color: var(--outline); box-shadow: 0 0 0 4px var(--accent-soft); }
   [data-theme="duck"] .login { border: 1.5px solid var(--line); border-radius: 26px; text-align: center; }
   [data-theme="duck"] .login > img { display: none; }
-  [data-theme="duck"] .login .mascot { display: block; width: 170px; margin: -6px auto 6px; }
+  [data-theme="duck"] .login .mascot { display: block; width: 190px; height: auto; border-radius: 0; margin: -4px auto 10px; }
   [data-theme="duck"] .login input { border-width: 1.5px; border-radius: 14px; text-align: center; }
   [data-theme="duck"] .login input:focus { outline-color: var(--outline); }
   [data-theme="duck"] footer::before { content: ""; display: block; width: 90px; height: 57px; margin: 0 auto 8px; background: url(icons/duck.webp) center / contain no-repeat; opacity: .9; }
@@ -529,7 +534,7 @@ $("install").addEventListener("click", async () => {
 // 테마. 새 테마는 여기에 한 줄, CSS에 [data-theme="id"] 블록 하나를 더하면 돼요.
 const THEMES = [
   { id: "basic", name: "기본", desc: "깔끔한 흰 바탕 · 다크 모드 따라감", sw: ["#F6F5F0", "#2D45C9", "#1F1F1C"], color: null },
-  { id: "duck",  name: "담담", desc: "솜털 오리 · 크림과 노랑", sw: ["#FFF7EC", "#FFD65A", "#F1ECFB"], color: "#FFF7EC", fonts: "Jua&family=Gowun+Dodum" },
+  { id: "duck",  name: "담담", desc: "솜털 오리 · 크림과 노랑", sw: ["#FFF7EC", "#FFD65A", "#F1ECFB"], color: "#FFF7EC" },
 ];
 const THEME_KEY = "apkhub_theme";
 function applyTheme(id) {
@@ -540,9 +545,6 @@ function applyTheme(id) {
   for (const m of document.querySelectorAll('meta[name="theme-color"]')) {
     if (!m.dataset.orig) m.dataset.orig = m.content;
     m.content = t.color || m.dataset.orig;
-  }
-  if (t.fonts && !document.getElementById("font-" + t.id)) {
-    document.head.append(el("link", { id: "font-" + t.id, rel: "stylesheet", href: `https://fonts.googleapis.com/css2?family=${t.fonts}&display=swap` }));
   }
   $("tpick").replaceChildren(el("h4", {}, "테마"), ...THEMES.map((x) =>
     el("button", { class: "topt", role: "radio", "aria-checked": String(x.id === t.id), onclick: () => applyTheme(x.id) },
