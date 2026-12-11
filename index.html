@@ -8,6 +8,10 @@
 <meta name="theme-color" content="#151513" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="icons/hub.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="앱 보관함">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
   :root {
     --bg: #F6F5F0; --card: #FFFFFF; --ink: #1F1F1C; --muted: #74746C; --faint: #A3A298;
@@ -39,6 +43,7 @@
   .brand img { width: 28px; height: 28px; border-radius: 8px; }
   .ghost { background: none; border: 0; color: var(--muted); font-size: 13px; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
   .ghost:hover { background: var(--soft); color: var(--ink); }
+  #install { color: var(--accent); font-weight: 600; }
 
   /* platform tabs */
   .tabs { display: flex; gap: 4px; padding: 4px; background: var(--soft); border-radius: 12px; }
@@ -151,6 +156,7 @@
     <div class="wrap">
       <div class="bar">
         <div class="brand"><img src="icons/hub.svg" alt="">앱 보관함</div>
+        <button class="ghost" id="install" hidden>앱으로 설치</button>
         <button class="ghost" id="logout">로그아웃</button>
       </div>
       <div class="nav">
@@ -177,6 +183,7 @@
           <li>휴대폰에서 이 페이지를 열고 <b>다운로드</b>를 눌러요.</li>
           <li>받은 파일을 눌러 설치해요. "출처를 알 수 없는 앱" 경고가 나오면 브라우저에 <b>이 출처 허용</b>을 켜요.</li>
           <li>업데이트도 같은 방법이에요. 기존 앱 위에 덮어써지고 데이터는 그대로예요.</li>
+          <li>이 보관함도 앱처럼 쓸 수 있어요: 크롬 메뉴 <b>⋮ → 앱 설치</b>(또는 위의 <b>앱으로 설치</b>).</li>
         </ol>
       </div>
       <div data-plat="windows">
@@ -432,6 +439,19 @@ $("logout").addEventListener("click", () => {
 let loadedAt = Date.now();
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && Date.now() - loadedAt > 3 * 3600000) { loadedAt = Date.now(); load().catch(() => {}); }
+});
+
+// 홈 화면에 앱으로 설치 (크롬/엣지). 설치할 수 있을 때만 버튼이 보여요.
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+let installEvt = null;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("install").hidden = false; });
+addEventListener("appinstalled", () => { installEvt = null; $("install").hidden = true; });
+$("install").addEventListener("click", async () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  await installEvt.userChoice.catch(() => {});
+  installEvt = null;
+  $("install").hidden = true;
 });
 
 load().catch(err => {
